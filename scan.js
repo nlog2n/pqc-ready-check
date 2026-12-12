@@ -1,7 +1,7 @@
 // PQC Ready Check — client-side scan engine.
 // Ported in-window (Merry Shipmas, Dec 12-19 2026) from the pre-event
 // starter-research prototype (knowledge base + scoring, v3, Dec 11 2026).
-// Disclosure: the 63-entry knowledge base and 30/15/5 scoring originated as
+// Disclosure: the original 63-entry knowledge base and 30/15/5 scoring originated as
 // pre-event starter research; this entered app, format auto-detection, UI
 // and checklist generation were built during the event window.
 // The scan runs entirely in the browser: pasted text never leaves the device.
@@ -1064,19 +1064,48 @@
   "migration": "Hybrid X25519+ML-KEM; ML-DSA for signatures",
   "note": "libsodium bindings; public-key layer is Shor-vulnerable"
  }
+,
+ // Day 2 coverage expansion (built in-window, Dec 12-13 2026): modern
+ // wallet/auth stacks that stress-testing showed scoring a false 0.
+ {dependency:"wagmi / @wagmi/core",formats:["npm"],patterns:["\"(@wagmi/core|wagmi)\"\\s*:"],algorithms:["secp256k1 ECDSA","Keccak-256"],quantum_risk:"high",migration:"No standardized PQC replacement on Ethereum yet; plan crypto-agility",note:"Wallet connector stack; account keys are secp256k1"},
+ {dependency:"secp256k1 (npm)",formats:["npm"],patterns:["\"secp256k1\"\\s*:"],algorithms:["secp256k1 ECDSA/ECDH"],quantum_risk:"high",migration:"ML-DSA / hybrid ML-KEM once protocol support lands; crypto-agility now",note:"Direct curve bindings; Shor-vulnerable"},
+ {dependency:"paseto",formats:["npm"],patterns:["\"paseto\"\\s*:"],algorithms:["Ed25519","X25519","XChaCha20-Poly1305"],quantum_risk:"high",migration:"ML-DSA for public tokens; hybrid ML-KEM for key wrapping",note:"PASETO public/local modes rest on Ed25519/X25519"},
+ {dependency:"age-encryption",formats:["npm"],patterns:["\"age-encryption\"\\s*:"],algorithms:["X25519","ChaCha20-Poly1305"],quantum_risk:"high",migration:"Hybrid X25519+ML-KEM recipients (age PQ plugin direction)",note:"X25519 recipient stanza is harvest-now-decrypt-later exposed"},
+ {dependency:"@scure/bip39",formats:["npm"],patterns:["\"@scure/bip39\"\\s*:"],algorithms:["PBKDF2-HMAC-SHA512","SHA-256"],quantum_risk:"low",migration:"Keep; protect the mnemonic itself — it derives every key",note:"Seed-phrase layer is symmetric; the derived curve keys are the exposure"},
+ {dependency:"argon2 (npm)",formats:["npm"],patterns:["\"argon2\"\\s*:"],algorithms:["Argon2id"],quantum_risk:"low",migration:"Keep; memory-hard hashing resists Grover well",note:"Password hashing only; no public-key exposure"},
+ {dependency:"authlib",formats:["pip"],patterns:["^authlib\\b"],algorithms:["RSA","ECDSA","ECDH","AES-GCM"],quantum_risk:"high",migration:"ML-KEM key establishment + ML-DSA signatures for JOSE",note:"OAuth/JOSE stack; JWE/JWS key management is quantum-exposed"},
+ {dependency:"jwcrypto",formats:["pip"],patterns:["^jwcrypto\\b"],algorithms:["RSA","ECDSA","ECDH"],quantum_risk:"high",migration:"ML-KEM + ML-DSA once JOSE PQC profiles land",note:"JWK/JWE/JWS implementation on RSA/EC keys"},
+ {dependency:"asyncssh",formats:["pip"],patterns:["^asyncssh\\b"],algorithms:["RSA","ECDSA","Ed25519","X25519"],quantum_risk:"high",migration:"Hybrid PQ key exchange (ML-KEM) for SSH transport",note:"SSH host/user keys and key exchange are Shor-vulnerable"},
+ {dependency:"solders",formats:["pip"],patterns:["^solders\\b"],algorithms:["Ed25519","SHA-256"],quantum_risk:"high",migration:"Monitor Solana post-quantum proposals; plan key-rotation agility",note:"Solana keypairs are Ed25519, public keys on-chain"},
+ {dependency:"solana (py)",formats:["pip"],patterns:["^solana\\b"],algorithms:["Ed25519","SHA-256"],quantum_risk:"high",migration:"Monitor Solana post-quantum proposals; plan key-rotation agility",note:"Solana client; account keys are Ed25519"},
+ {dependency:"go-libp2p",formats:["go"],patterns:["github\\.com/libp2p/go-libp2p"],algorithms:["Ed25519","ECDSA","RSA","Noise X25519"],quantum_risk:"high",migration:"Hybrid ML-KEM in Noise handshake; ML-DSA peer identities",note:"Peer identity keys and Noise transport are Shor-vulnerable"},
+ {dependency:"filippo.io/age",formats:["go"],patterns:["filippo\\.io/age\\b"],algorithms:["X25519","ChaCha20-Poly1305"],quantum_risk:"high",migration:"Hybrid X25519+ML-KEM recipients",note:"age X25519 recipients are harvest-now-decrypt-later exposed"},
+ {dependency:"secp256k1 (crate)",formats:["cargo"],patterns:["^secp256k1\\s*="],algorithms:["secp256k1 ECDSA/Schnorr"],quantum_risk:"high",migration:"ML-DSA / hybrid ML-KEM once protocol support lands; crypto-agility now",note:"Bitcoin/Ethereum curve bindings; Shor-vulnerable"},
+ {dependency:"bitcoin (crate)",formats:["cargo"],patterns:["^bitcoin\\s*="],algorithms:["secp256k1 ECDSA/Schnorr","SHA-256"],quantum_risk:"high",migration:"Monitor BIP post-quantum proposals; prefer hashed addresses",note:"Exposed public keys are the quantum risk, not hashed addresses"},
+ {dependency:"solana-sdk",formats:["cargo"],patterns:["^solana-sdk\\s*="],algorithms:["Ed25519","SHA-256"],quantum_risk:"high",migration:"Monitor Solana post-quantum proposals; plan key-rotation agility",note:"Account keys are Ed25519 with public keys on-chain"},
+ {dependency:"aes-gcm (crate)",formats:["cargo"],patterns:["^aes-gcm\\s*="],algorithms:["AES-GCM"],quantum_risk:"low",migration:"Keep AES-256; Grover only halves strength",note:"Symmetric only; key establishment is the exposure to check"},
+ {dependency:"chacha20poly1305 (crate)",formats:["cargo"],patterns:["^chacha20poly1305\\s*="],algorithms:["ChaCha20-Poly1305"],quantum_risk:"low",migration:"Keep; 256-bit symmetric keys resist Grover",note:"Symmetric only; key establishment is the exposure to check"},
+ {dependency:"lcobucci/jwt",formats:["php"],patterns:["lcobucci/jwt"],algorithms:["RSA","ECDSA","EdDSA","HMAC-SHA256"],quantum_risk:"high",migration:"ML-DSA for asymmetric signing; keep HMAC symmetric",note:"JWT signer choice decides exposure; RSA/ECDSA/EdDSA are Shor-vulnerable"},
+ {dependency:"paragonie/sodium_compat",formats:["php"],patterns:["paragonie/sodium_compat"],algorithms:["Ed25519","X25519","XSalsa20-Poly1305"],quantum_risk:"high",migration:"Hybrid X25519+ML-KEM; ML-DSA for signatures",note:"libsodium polyfill; public-key layer is Shor-vulnerable"},
+ {dependency:"web3p/web3.php",formats:["php"],patterns:["web3p/web3\\.php"],algorithms:["secp256k1 ECDSA","Keccak-256"],quantum_risk:"high",migration:"No standardized PQC replacement on Ethereum yet; plan crypto-agility",note:"Ethereum account keys are secp256k1"},
+ {dependency:"microsoft.identitymodel.jsonwebtokens",formats:["dotnet"],patterns:["Microsoft\\.IdentityModel\\.JsonWebTokens"],algorithms:["RSA","ECDSA","HMAC-SHA256"],quantum_risk:"medium",migration:"ML-DSA for asymmetric JWT signing/validation",note:"Exposure depends on configured signing keys; HMAC use is symmetric"},
+ {dependency:"nbitcoin",formats:["dotnet"],patterns:["\\bNBitcoin\\b"],algorithms:["secp256k1 ECDSA/Schnorr","SHA-256"],quantum_risk:"high",migration:"Monitor BIP post-quantum proposals; prefer hashed addresses",note:"Exposed public keys are the quantum risk, not hashed addresses"},
+ {dependency:"bitcoin-ruby",formats:["ruby"],patterns:["gem\\s+['\"]bitcoin(-ruby)?['\"]"],algorithms:["secp256k1 ECDSA","SHA-256"],quantum_risk:"high",migration:"Monitor BIP post-quantum proposals; prefer hashed addresses",note:"Exposed public keys are the quantum risk, not hashed addresses"},
+ {dependency:"devise",formats:["ruby"],patterns:["gem\\s+['\"]devise['\"]"],algorithms:["bcrypt"],quantum_risk:"low",migration:"Keep; password hashing is symmetric-side",note:"Auth framework; check its token-signing configuration separately"}
+
 ];
 
   var RISK_SCORE = { high: 30, medium: 15, low: 5 };
 
   var FORMAT_LABELS = {
-    npm: "package.json (npm)",
-    pip: "requirements.txt / pyproject.toml (Python)",
-    go: "go.mod / Go imports",
-    cargo: "Cargo.toml (Rust)",
+    npm: "package.json / lockfile (npm)",
+    pip: "requirements.txt / pyproject / poetry.lock (Python)",
+    go: "go.mod / go.sum / Go imports",
+    cargo: "Cargo.toml / Cargo.lock (Rust)",
     java: "pom.xml / Gradle (Java)",
-    php: "composer.json (PHP)",
-    dotnet: ".csproj (.NET)",
-    ruby: "Gemfile (Ruby)"
+    php: "composer.json / composer.lock (PHP)",
+    dotnet: ".csproj / packages.lock.json (.NET)",
+    ruby: "Gemfile / Gemfile.lock (Ruby)"
   };
 
   // Heuristic format detection from pasted content. Order matters:
@@ -1096,11 +1125,56 @@
     if (/"(dependencies|devDependencies|peerDependencies)"\s*:/.test(t)) return "npm";
     if (/^\s*[A-Za-z0-9_.-]+(\[[^\]]*\])?\s*(==|>=|<=|~=|!=|>|<)/m.test(t) ||
         /^\s*(cryptography|paramiko|pyjwt|pynacl|ecdsa|coincurve|web3|eth-account|python-jose|pycryptodome|bcrypt|requests|flask|django)\b/im.test(t)) return "pip";
+    // Lockfiles: people paste these at least as often as manifests.
+    if (/^GEM\s*$|^\s+specs:\s*$/m.test(t)) return "ruby";
+    if (/\[\[package\]\]/.test(t) && /checksum\s*=\s*"sha256:/.test(t)) return "cargo";
+    if (/\[\[package\]\]/.test(t) && /(python-versions|category\s*=|description\s*=)/.test(t)) return "pip";
+    if (/"packages"\s*:\s*\[[\s\S]{0,400}?"name"\s*:\s*"[a-z0-9_.-]+\/[a-z0-9_.-]+"/.test(t)) return "php";
+    if (/"lockfileVersion"\s*:/.test(t) && /"node_modules\//.test(t)) return "npm";
+    if (/lockfileVersion\s*:/.test(t) && /(specifier:|resolution:)/.test(t)) return "npm";
+    if (/^"?(@?[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)?)@[^:\n]+"?:\s*$/m.test(t) && /^\s+version\s+"/m.test(t)) return "npm";
+    if (/^[a-z0-9_.\/-]+\s+v\d+\.\d+\.\d+\S*\s+h1:/m.test(t)) return "go";
+    if (/(BouncyCastle\.Cryptography|NSec\.Cryptography|Microsoft\.IdentityModel|NBitcoin)/.test(t)) return "dotnet";
     if (/^\s*\{/.test(t)) return "npm";
     return null;
   }
 
+
+  // Lockfile syntax differs from manifests ("node_modules/ethers",
+  // yarn/pnpm headers, [[package]] name = "...", Gemfile.lock specs).
+  // Extract dependency names and append them in manifest form so the
+  // same knowledge-base patterns match. Names only — no versions read.
+  function normalizeLockfile(text, fmt) {
+    var extra = [], m;
+    if (fmt === "npm") {
+      var re1 = /node_modules\/((?:@[a-z0-9_.-]+\/)?[a-z0-9_.-]+)/gi;
+      while ((m = re1.exec(text))) extra.push('"' + m[1] + '": "lockfile"');
+      var re2 = /^"?(@?[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)?)@[^:\n]+"?:\s*$/gim;
+      while ((m = re2.exec(text))) extra.push('"' + m[1] + '": "lockfile"');
+      if (/lockfileVersion\s*:/.test(text) && /(specifier:|resolution:)/.test(text)) {
+        var re3 = /^\s{2,}'?(@?[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)?)'?\s*:\s*$/gim;
+        while ((m = re3.exec(text))) extra.push('"' + m[1] + '": "lockfile"');
+        var re4 = /^\s+\/(@?[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)?)@/gim;
+        while ((m = re4.exec(text))) extra.push('"' + m[1] + '": "lockfile"');
+      }
+    } else if (fmt === "cargo" && /\[\[package\]\]/.test(text)) {
+      var re5 = /^name\s*=\s*"([a-z0-9_.-]+)"/gim;
+      while ((m = re5.exec(text))) extra.push(m[1] + ' = "lockfile"');
+    } else if (fmt === "pip" && /\[\[package\]\]/.test(text)) {
+      var re6 = /^name\s*=\s*"([a-z0-9_.-]+)"/gim;
+      while ((m = re6.exec(text))) extra.push(m[1] + "==0");
+    } else if (fmt === "ruby") {
+      var re7 = /^\s{4}([a-z0-9_.-]+)\s+\(\d/gim;
+      while ((m = re7.exec(text))) extra.push("gem '" + m[1] + "'");
+    } else if (fmt === "php") {
+      var re8 = /"name"\s*:\s*"([a-z0-9_.-]+\/[a-z0-9_.-]+)"/gi;
+      while ((m = re8.exec(text))) extra.push('"' + m[1] + '": "lockfile"');
+    }
+    return extra.length ? text + "\n" + extra.join("\n") : text;
+  }
+
   function scanFormat(text, fmt) {
+    text = normalizeLockfile(text, fmt);
     var found = [];
     for (var i = 0; i < KB.length; i++) {
       var e = KB[i];
@@ -1131,6 +1205,14 @@
     var fmt = detectFormat(text);
     if (fmt) {
       var r = scanFormat(text, fmt);
+      if (r.findings.length) { r.detected = true; return r; }
+      var alt = null;
+      Object.keys(FORMAT_LABELS).forEach(function (f) {
+        if (f === fmt) return;
+        var o = scanFormat(text, f);
+        if (!alt || o.findings.length > alt.findings.length) alt = o;
+      });
+      if (alt && alt.findings.length) { alt.detected = false; return alt; }
       r.detected = true;
       return r;
     }

@@ -12,8 +12,10 @@ PQC Ready Check scans a project's declared dependency file and outputs:
 
 Supported formats, auto-detected from the pasted content: `package.json`,
 `requirements.txt` / `pyproject.toml`, `go.mod` (+ Go imports), `Cargo.toml`,
-`pom.xml` / Gradle, `composer.json`, `.csproj`, `Gemfile` — 63 crypto
-dependencies mapped, format-aware so short names (e.g. Rust crate `rsa`) do not
+`pom.xml` / Gradle, `composer.json`, `.csproj`, `Gemfile`, plus lockfiles
+(package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock,
+Gemfile.lock, composer.lock, go.sum) — 88 crypto dependencies mapped
+(63 pre-event starter research + 25 added in-window on Day 2), format-aware so short names (e.g. Rust crate `rsa`) do not
 false-positive on other ecosystems.
 
 ## Privacy

@@ -36,3 +36,15 @@
   favicon, "Share my score" buttons (X / LinkedIn / copy link) on the
   results card, and a GitHub-issues feedback link so testers can report
   missed dependencies — the feedback loop for the 2/2/1 requirement.
+
+- **Dec 12, 2026 (day 1, night — Day 2 upgrade prepared, pending deploy
+  approval)** — Coverage stress test found modern stacks and lockfiles
+  scoring a false 0. Knowledge base 63 → 88 (wagmi, paseto, age, authlib,
+  asyncssh, solders, go-libp2p, secp256k1/solana-sdk crates, lcobucci/jwt,
+  NBitcoin, and more, all added in-window) and lockfile support:
+  package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock, poetry.lock,
+  Gemfile.lock, composer.lock, go.sum are normalized to manifest form
+  before matching. A detected format with zero findings now falls through
+  to other formats instead of reporting a false clean. Test suite
+  13 → 27 cases; all original sample scores unchanged; clean lockfiles
+  still score 0.

@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PQC Ready Check — Paste your dependency file, get your post-quantum migration checklist in 60 seconds</title>
 <meta name="description" content="Scan a dependency file in your browser and get a Cryptographic Bill of Materials (CBOM), a 0-100 quantum exposure score, and a P0-P2 migration checklist mapped to ML-KEM (FIPS 203) and ML-DSA (FIPS 204). Your file never leaves your browser.">
+<link rel="canonical" href="https://pqc-ready-check.vercel.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PQC Ready Check">
+<meta property="og:title" content="PQC Ready Check — What's your post-quantum exposure score?">
+<meta property="og:description" content="Paste a dependency file, get a CBOM, a 0-100 quantum exposure score, and a prioritized PQC migration checklist in 60 seconds. 100% client-side — your file never leaves the page.">
+<meta property="og:url" content="https://pqc-ready-check.vercel.app/">
+<meta property="og:image" content="https://pqc-ready-check.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PQC Ready Check — What's your post-quantum exposure score?">
+<meta name="twitter:description" content="Paste a dependency file, get a CBOM + exposure score + PQC migration checklist in 60 seconds. Scan runs entirely in your browser.">
+<meta name="twitter:image" content="https://pqc-ready-check.vercel.app/og-image.png">
 <style>
   :root{
     --bg:#070b14; --panel:#0d1424; --panel2:#111a30; --line:#1e2a47;
@@ -131,6 +145,14 @@
             <button type="button" id="copyBtn">Copy report (Markdown)</button>
             <button type="button" id="jsonBtn">Download CBOM (JSON)</button>
           </div>
+          <div class="row">
+            <button type="button" id="shareXBtn">Share my score on X</button>
+            <button type="button" id="shareLiBtn">Share on LinkedIn</button>
+            <button type="button" id="copyLinkBtn">Copy link</button>
+          </div>
+          <p class="meta" style="margin-top:12px">Missed a dependency, or scored something wrong?
+            <a href="https://github.com/nlog2n/pqc-ready-check/issues/new" target="_blank" rel="noopener" style="color:var(--accent)">Tell us on GitHub</a>
+            — feedback this week directly shapes the next version.</p>
         </div>
       </div>
     </div>

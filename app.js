@@ -156,6 +156,29 @@
       setTimeout(function () { btn.textContent = "Copy report (Markdown)"; }, 2000);
     });
   });
+  var SITE = "https://pqc-ready-check.vercel.app/";
+  function shareText() {
+    if (!last) return "What's your post-quantum exposure score?";
+    return "My stack scored " + last.score + "/100 on PQC Ready Check — " +
+      last.findings.length + " crypto dependencies inventoried. " +
+      "Paste your dependency file and get your CBOM + PQC migration checklist in 60 seconds:";
+  }
+  document.getElementById("shareXBtn").addEventListener("click", function () {
+    window.open("https://twitter.com/intent/tweet?text=" +
+      encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(SITE),
+      "_blank", "noopener");
+  });
+  document.getElementById("shareLiBtn").addEventListener("click", function () {
+    window.open("https://www.linkedin.com/sharing/share-offsite/?url=" +
+      encodeURIComponent(SITE), "_blank", "noopener");
+  });
+  document.getElementById("copyLinkBtn").addEventListener("click", function () {
+    var btn = this;
+    navigator.clipboard.writeText(SITE).then(function () {
+      btn.textContent = "Link copied ✓";
+      setTimeout(function () { btn.textContent = "Copy link"; }, 2000);
+    });
+  });
   document.getElementById("jsonBtn").addEventListener("click", function () {
     if (!last) return;
     var payload = { tool: "PQC Ready Check", format: last.format,

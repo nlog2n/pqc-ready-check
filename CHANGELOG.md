@@ -31,3 +31,8 @@
   counter (`u.js`) so real outside users are counted for scoring. The scan
   itself remains 100% client-side; the counter is not part of the offline
   tests.
+- **Dec 12, 2026 (day 1, evening)** — Share-ready upgrade: Open Graph /
+  Twitter card meta with a 1200×630 preview image (Node wallet 95 sample),
+  favicon, "Share my score" buttons (X / LinkedIn / copy link) on the
+  results card, and a GitHub-issues feedback link so testers can report
+  missed dependencies — the feedback loop for the 2/2/1 requirement.

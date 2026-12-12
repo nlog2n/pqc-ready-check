@@ -27,3 +27,7 @@
     prototype scores exactly through auto-detection.
   - Honest-scope copy and pre-event disclosure in UI footer and README.
   - Deployed to Vercel (public link, no password wall).
+- **Dec 12, 2026 (day 1, later)** — Added the Merry Shipmas event user
+  counter (`u.js`) so real outside users are counted for scoring. The scan
+  itself remains 100% client-side; the counter is not part of the offline
+  tests.

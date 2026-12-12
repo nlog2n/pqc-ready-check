@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PQC Ready Check — Paste your dependency file, get your post-quantum migration checklist in 60 seconds</title>
+<meta name="description" content="Scan a dependency file in your browser and get a Cryptographic Bill of Materials (CBOM), a 0-100 quantum exposure score, and a P0-P2 migration checklist mapped to ML-KEM (FIPS 203) and ML-DSA (FIPS 204). Your file never leaves your browser.">
+<style>
+  :root{
+    --bg:#070b14; --panel:#0d1424; --panel2:#111a30; --line:#1e2a47;
+    --text:#e8eefc; --muted:#93a4c7; --accent:#5eead4; --accent2:#38bdf8;
+    --high:#f87171; --medium:#fbbf24; --low:#34d399; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1100px 520px at 80% -10%,#123 0,transparent 60%),var(--bg);
+       color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 64px}
+  header{padding:44px 0 8px}
+  .kicker{letter-spacing:.18em;font-size:12px;color:var(--accent);text-transform:uppercase;font-weight:700}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:10px 0 12px}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tagline{font-size:clamp(17px,2.6vw,21px);color:var(--muted);max-width:760px;margin:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+  .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+  .badge b{color:var(--accent);font-weight:700}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+        border-radius:var(--radius);padding:22px;margin-top:22px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .samples{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+  .samples span{color:var(--muted);font-size:14px;margin-right:2px}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+         background:#0a1120;color:var(--text);padding:8px 14px;transition:.15s}
+  button:hover{border-color:var(--accent);color:var(--accent)}
+  button.primary{background:linear-gradient(90deg,#0d9488,#0284c7);border:0;color:#fff;font-weight:700;padding:13px 26px;font-size:17px}
+  button.primary:hover{filter:brightness(1.15);color:#fff}
+  textarea{width:100%;min-height:190px;resize:vertical;background:#060a13;color:#c9f7e8;
+           border:1px solid var(--line);border-radius:12px;padding:14px;
+           font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+  .privacy{color:var(--muted);font-size:14px}
+  .privacy b{color:var(--low)}
+  #results{display:none}
+  .scoregrid{display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
+  @media(max-width:680px){.scoregrid{grid-template-columns:1fr;text-align:center}}
+  .ring{position:relative;width:220px;height:220px;margin:0 auto}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .num b{font-size:64px;line-height:1}
+  .ring .num span{color:var(--muted);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+  .band{font-size:22px;font-weight:700;margin:0 0 6px}
+  .meta{color:var(--muted);margin:0}
+  .counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  @media(max-width:680px){.counts{justify-content:center}}
+  .pill{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;border:1px solid}
+  .pill.high{color:var(--high);border-color:var(--high)}
+  .pill.medium{color:var(--medium);border-color:var(--medium)}
+  .pill.low{color:var(--low);border-color:var(--low)}
+  h2{font-size:24px;margin:34px 0 6px}
+  h2+p.sub{color:var(--muted);margin:0 0 14px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;min-width:760px;background:var(--panel)}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+  th{color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+  td.dep{font-weight:700;white-space:nowrap}
+  td .note{display:block;color:var(--muted);font-size:13px;margin-top:3px;font-weight:400}
+  .risk{font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+  .risk.high{color:var(--high)} .risk.medium{color:var(--medium)} .risk.low{color:var(--low)}
+  .check{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+  .check .group{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .check h3{margin:0 0 10px;font-size:15px}
+  .check ul{margin:0;padding-left:18px;color:#cdd9f2}
+  .check li{margin:7px 0;font-size:14.5px}
+  .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .why .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .why h3{margin:0 0 8px;font-size:16px;color:var(--accent)}
+  .why p{margin:0;color:var(--muted);font-size:14.5px}
+  .honest{background:#0a1120;border:1px dashed var(--line);border-radius:12px;padding:16px 18px;color:var(--muted);font-size:14.5px;margin-top:14px}
+  footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:13.5px}
+  .empty{color:var(--muted);padding:18px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Post-quantum readiness · CBOM in 60 seconds</div>
+    <h1>PQC <span class="grad">Ready Check</span></h1>
+    <p class="tagline">Paste your dependency file, get your post-quantum migration checklist in 60 seconds.
+    Everyone is being asked for their crypto inventory. Almost nobody has one. This is the inventory.</p>
+    <div class="badges">
+      <span class="badge"><b>63</b> crypto dependencies mapped</span>
+      <span class="badge"><b>8</b> formats auto-detected</span>
+      <span class="badge">ML-KEM <b>FIPS 203</b> · ML-DSA <b>FIPS 204</b></span>
+      <span class="badge"><b>100% client-side</b> — nothing uploaded</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Scanner">
+    <div class="samples">
+      <span>Try a sample:</span>
+      <button type="button" data-sample="node">Node wallet API</button>
+      <button type="button" data-sample="java">Java pom.xml</button>
+      <button type="button" data-sample="go">Go payments</button>
+      <button type="button" data-sample="python">Python custody</button>
+      <button type="button" data-sample="clean">Clean control</button>
+    </div>
+    <textarea id="input" spellcheck="false" aria-label="Paste your dependency file"
+      placeholder="Paste package.json, requirements.txt, go.mod, Cargo.toml, pom.xml, composer.json, .csproj or Gemfile here…"></textarea>
+    <div class="row">
+      <button type="button" class="primary" id="scanBtn">Scan my stack →</button>
+      <span class="privacy"><b>Private by design:</b> the scan runs entirely in your browser. Your dependency file never leaves this page.</span>
+    </div>
+  </section>
+
+  <section id="results" aria-live="polite">
+    <div class="card">
+      <div class="scoregrid">
+        <div class="ring">
+          <svg width="220" height="220" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="96" fill="none" stroke="#1e2a47" stroke-width="14"/>
+            <circle id="ringArc" cx="110" cy="110" r="96" fill="none" stroke="#f87171" stroke-width="14"
+                    stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603"
+                    style="transition:stroke-dashoffset 1s ease, stroke .3s"/>
+          </svg>
+          <div class="num"><b id="scoreNum">0</b><span>exposure / 100</span></div>
+        </div>
+        <div>
+          <p class="band" id="bandLabel"></p>
+          <p class="meta" id="metaLine"></p>
+          <div class="counts" id="counts"></div>
+          <div class="row">
+            <button type="button" id="copyBtn">Copy report (Markdown)</button>
+            <button type="button" id="jsonBtn">Download CBOM (JSON)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Cryptographic Bill of Materials</h2>
+    <p class="sub">Every crypto library found in your declared dependencies, its algorithms, quantum risk, and where it migrates.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Dependency</th><th>Algorithms</th><th>Quantum risk</th><th>Migration target</th></tr></thead>
+      <tbody id="cbomBody"></tbody>
+    </table></div>
+
+    <h2>Migration checklist</h2>
+    <p class="sub">Prioritised P0–P2. Signing keys and key exchange first — that is where harvest-now-decrypt-later bites.</p>
+    <div class="check" id="checklist"></div>
+  </section>
+
+  <h2>Why now</h2>
+  <div class="why">
+    <div class="item"><h3>The deadline is real</h3>
+      <p>NIST IR 8547 deprecates quantum-vulnerable algorithms after 2030 and disallows them after 2035.
+      Migration is a multi-year programme, not a patch.</p></div>
+    <div class="item"><h3>Three clocks, no inventory</h3>
+      <p>Exchanges, L1 chains and Bitcoin are each moving on different scopes and dates — none of them
+      tells your team what cryptography <em>your</em> stack runs. Inventory comes first.</p></div>
+    <div class="item"><h3>Harvest now, decrypt later</h3>
+      <p>Traffic and signatures recorded today can be attacked later. The exposure clock started before
+      the quantum computer arrives.</p></div>
+  </div>
+
+  <div class="honest">
+    <b>Honest scope.</b> This is a rules engine over <b>declared dependencies only</b> — it does not audit
+    transitive dependencies, runtime configuration, or custom implementations, and a clean result is not a
+    guarantee. Exposure ratings follow NIST IR 8547 categories; the 0–100 score is an inventory heuristic
+    (high = 30, medium = 15, low = 5), not a probability. Nothing here claims RSA or elliptic curves are
+    broken today — this tool is about migration readiness, not cryptanalysis.
+  </div>
+
+  <footer>
+    Built during <b>Merry Shipmas</b>, Dec 12–19, 2026. Disclosure: the 63-entry knowledge base and scoring
+    prototype began as pre-event starter research (Dec 11); this entered application — format auto-detection,
+    CBOM report, checklist and UI — was built inside the event window.
+  </footer>
+</div>
+<script src="scan.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

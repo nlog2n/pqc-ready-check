@@ -25,8 +25,10 @@ uploaded, stored, or sent to any server. There is no backend.
 
 ## Honest scope
 
-- Declared dependencies only. No transitive-dependency, runtime-configuration,
-  or custom-implementation audit; a clean result is not a guarantee.
+- Declared dependencies in the file you give it. A manifest lists direct
+  dependencies; a lockfile also lists the transitive entries resolved in that
+  file, and those are scanned too. No runtime-configuration or
+  custom-implementation audit; a clean result is not a guarantee.
 - Exposure ratings follow NIST IR 8547 categories. The score is an inventory
   heuristic, not a probability of compromise.
 - Nothing here claims RSA or elliptic curves are broken today. This is
@@ -49,7 +51,9 @@ Static single-page app, no build step, no dependencies:
 - `index.html` — page, copy, styles
 - `scan.js` — knowledge base + format detection + scoring + checklist
   (UMD: runs in the browser and under Node for tests)
-- `app.js` — UI wiring, samples, score reveal, Markdown/JSON export
+- `app.js` — UI wiring, samples, score reveal, Markdown/JSON export,
+  drag-and-drop / file picker (file read locally via FileReader, 5MB guard,
+  auto-scan on load; nothing is uploaded)
 - `test/scan.test.js` — headless verification that the JS port reproduces the
   prototype scores exactly, with auto-detection (no format argument)
 

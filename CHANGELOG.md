@@ -48,3 +48,11 @@
   to other formats instead of reporting a false clean. Test suite
   13 → 27 cases; all original sample scores unchanged; clean lockfiles
   still score 0.
+
+- **Dec 13, 2026 (day 2)** — Usability upgrade, recorded in Shipmas as v3:
+  drag-and-drop / file picker for dependency files (read locally in the
+  browser via FileReader, 5MB guard, auto-scan on load) so users no longer
+  paste a huge lockfile by hand; honest-scope wording corrected for lockfiles
+  (their transitive entries are scanned); footer disclosure updated to
+  63 pre-event + 25 in-window = 88 dependencies. 27/27 tests pass, sample
+  scores unchanged, deployed and verified live signed-out.

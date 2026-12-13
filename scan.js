@@ -1233,8 +1233,8 @@
     return { label: "Critical exposure — inventory done, migration overdue", tone: "critical" };
   }
 
-  // P0-P2 checklist derived from findings. Honest scope: declared
-  // dependencies only; no transitive or runtime audit.
+  // P0-P2 checklist derived from findings. Honest scope: the supplied
+  // file only (lockfiles include transitive entries); no runtime audit.
   function checklist(result) {
     var high = result.findings.filter(function (f) { return f.quantum_risk === "high"; });
     var med = result.findings.filter(function (f) { return f.quantum_risk === "medium"; });
@@ -1253,9 +1253,9 @@
       low.forEach(function (f) { p2.push(f.dependency + ": " + f.migration + "."); });
     }
     p2.push("Keep symmetric crypto (AES-256, ChaCha20-Poly1305, SHA-256+) — Grover only halves its strength; no Shor exposure.");
-    p2.push("Re-run this scan on transitive dependencies and runtime config; this report covers declared dependencies only.");
+    p2.push("Re-run this scan on your lockfile (for transitive entries) and runtime config; this report covers the file you supplied.");
     if (!result.findings.length) {
-      p0.push("No known crypto dependencies detected in the declared file. Verify transitive dependencies and TLS/runtime configuration before concluding you are ready.");
+      p0.push("No known crypto dependencies detected in the supplied file. Verify your lockfile and TLS/runtime configuration before concluding you are ready.");
     }
     return [
       { priority: "P0 — do first", items: p0 },

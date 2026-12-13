@@ -110,6 +110,40 @@
   }
 
   document.getElementById("scanBtn").addEventListener("click", run);
+
+  // File drop / picker: read locally with FileReader, never uploaded.
+  var fileInput = document.getElementById("fileInput");
+  var fileNote = document.getElementById("fileNote");
+  function loadFile(file) {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      fileNote.textContent = file.name + " is over 5 MB — paste the dependency section instead.";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      input.value = String(reader.result || "");
+      fileNote.textContent = file.name + " loaded locally (" +
+        Math.max(1, Math.round(file.size / 1024)) + " KB) — not uploaded.";
+      run();
+    };
+    reader.onerror = function () {
+      fileNote.textContent = "Could not read " + file.name + " — try pasting its contents.";
+    };
+    reader.readAsText(file);
+  }
+  document.getElementById("fileBtn").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () { loadFile(fileInput.files[0]); fileInput.value = ""; });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    input.addEventListener(ev, function (e) { e.preventDefault(); input.classList.add("dragover"); });
+  });
+  ["dragleave", "drop"].forEach(function (ev) {
+    input.addEventListener(ev, function (e) { e.preventDefault(); input.classList.remove("dragover"); });
+  });
+  input.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadFile(f);
+  });
   document.querySelectorAll("[data-sample]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       input.value = SAMPLES[btn.getAttribute("data-sample")];
@@ -143,7 +177,7 @@
       g.items.forEach(function (i) { lines.push("- " + i); });
       lines.push("");
     });
-    lines.push("Declared dependencies only; no transitive/runtime audit. " +
+    lines.push("Scope: the file supplied (lockfiles include their transitive entries); no runtime audit. " +
                "Score is an inventory heuristic, not a probability.");
     return lines.join("\n");
   }
@@ -184,7 +218,7 @@
     var payload = { tool: "PQC Ready Check", format: last.format,
       exposure_score: last.score, band: PQCScan.band(last.score).label,
       cbom: last.findings, checklist: PQCScan.checklist(last),
-      scope: "Declared dependencies only; no transitive/runtime audit." };
+      scope: "File supplied only (lockfiles include transitive entries); no runtime audit." };
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)],
       { type: "application/json" }));

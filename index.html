@@ -50,6 +50,7 @@
            border:1px solid var(--line);border-radius:12px;padding:14px;
            font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   textarea:focus{outline:2px solid var(--accent2);outline-offset:1px}
+  textarea.dragover{outline:2px dashed var(--accent);outline-offset:2px;background:#0a1626}
   .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
   .privacy{color:var(--muted);font-size:14px}
   .privacy b{color:var(--low)}
@@ -121,6 +122,10 @@
       placeholder="Paste package.json, requirements.txt, go.mod, Cargo.toml, pom.xml, composer.json, .csproj, Gemfile — or a lockfile (package-lock, yarn, pnpm, Cargo.lock, poetry.lock…) here…"></textarea>
     <div class="row">
       <button type="button" class="primary" id="scanBtn">Scan my stack →</button>
+      <button type="button" id="fileBtn">Drop a file above, or choose one…</button>
+      <input type="file" id="fileInput" hidden
+        accept=".json,.txt,.mod,.toml,.xml,.csproj,.lock,.yaml,.yml,.sum,Gemfile,Gemfile.lock,go.mod,go.sum">
+      <span class="privacy" id="fileNote"></span>
       <span class="privacy"><b>Private by design:</b> the scan runs entirely in your browser. Your dependency file never leaves this page.</span>
     </div>
   </section>
@@ -158,7 +163,7 @@
     </div>
 
     <h2>Cryptographic Bill of Materials</h2>
-    <p class="sub">Every crypto library found in your declared dependencies, its algorithms, quantum risk, and where it migrates.</p>
+    <p class="sub">Every crypto library found in the file you gave it (a lockfile includes its transitive entries), its algorithms, quantum risk, and where it migrates.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Dependency</th><th>Algorithms</th><th>Quantum risk</th><th>Migration target</th></tr></thead>
       <tbody id="cbomBody"></tbody>
@@ -183,17 +188,19 @@
   </div>
 
   <div class="honest">
-    <b>Honest scope.</b> This is a rules engine over <b>declared dependencies only</b> — it does not audit
-    transitive dependencies, runtime configuration, or custom implementations, and a clean result is not a
+    <b>Honest scope.</b> This is a rules engine over <b>the file you paste or drop</b> — a manifest covers
+    declared dependencies, a lockfile also covers the transitive entries recorded in it. It does not audit
+    runtime configuration or custom implementations, and a clean result is not a
     guarantee. Exposure ratings follow NIST IR 8547 categories; the 0–100 score is an inventory heuristic
     (high = 30, medium = 15, low = 5), not a probability. Nothing here claims RSA or elliptic curves are
     broken today — this tool is about migration readiness, not cryptanalysis.
   </div>
 
   <footer>
-    Built during <b>Merry Shipmas</b>, Dec 12–19, 2026. Disclosure: the 63-entry knowledge base and scoring
+    Built during <b>Merry Shipmas</b>, Dec 12–19, 2026. Disclosure: a 63-entry knowledge base and scoring
     prototype began as pre-event starter research (Dec 11); this entered application — format auto-detection,
-    CBOM report, checklist and UI — was built inside the event window.
+    CBOM report, checklist and UI — was built inside the event window, and the knowledge base has since
+    grown to 88 entries with lockfile support, all added in-window.
   </footer>
 </div>
 <script src="scan.js"></script>

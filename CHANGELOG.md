@@ -56,3 +56,7 @@
   (their transitive entries are scanned); footer disclosure updated to
   63 pre-event + 25 in-window = 88 dependencies. 27/27 tests pass, sample
   scores unchanged, deployed and verified live signed-out.
+- **Dec 18, 2026 (day 6)** — Feedback-driven upgrade, recorded in Shipmas as v4:
+  plain-language explanation of harvest-now-decrypt-later next to the exposure
+  score, answering peer feedback that non-crypto users need to know why a
+  finding is urgent. Scoring logic unchanged; 27/27 tests pass.
